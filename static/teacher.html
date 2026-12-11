@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Siege teacher</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="bar">
+  <button id="btn-side" class="icon-btn" title="Hide the student list" aria-label="Show or hide the student list">
+    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.75" y="3.75" width="14.5" height="12.5" rx="2.5"/><line x1="7.75" y1="3.75" x2="7.75" y2="16.25"/></svg>
+  </button>
+  <b class="logo">API Siege</b>
+  <span id="round-label" class="muted"></span>
+  <span class="clock" id="clock">--:--</span>
+  <span class="grow"></span>
+  <span class="controls row gap">
+    <button id="btn-form" title="3 vs 3 where it fits, the rest 2 vs 2. With an odd number online one student sits out this round and plays the next one.">Form teams</button>
+    <label class="small muted">Minutes <input id="minutes" type="number" min="3" max="40" value="15" style="width:60px"></label>
+    <button id="btn-start" class="primary">Start round</button>
+    <button id="btn-end" class="danger">End round</button>
+    <a id="export" href="#" class="small muted">Points CSV</a>
+  </span>
+  <button id="btn-mute" title="Sound on the projector only">Sound on</button>
+  <button id="btn-anim" title="Hero icons play or stand still">Animations on</button>
+  <button id="btn-proj">Projector mode</button>
+</header>
+<div class="t-layout">
+  <aside class="t-side">
+    <h3 style="margin:4px 0 8px">Students <span id="online-count" class="muted small"></span></h3>
+    <p class="muted small">Grey dot: not connected. "Out" leaves a student out of the next team draw.</p>
+    <table class="roster" id="roster"></table>
+  </aside>
+  <section class="t-main">
+    <div class="card lobby" id="empty">No teams yet. Students log in on the lab PCs, then press "Form teams" (3 vs 3, the rest 2 vs 2).</div>
+    <div class="sitters hidden" id="sitters"></div>
+    <div class="t-maps" id="maps"></div>
+  </section>
+</div>
+<div class="card watch hidden" id="watch">
+  <div class="row gap"><b id="watch-name"></b><span id="watch-item" class="muted"></span><span class="grow"></span><span id="watch-flag" class="flag"></span><button class="link" id="watch-close">close</button></div>
+  <pre class="code-view" id="watch-code" style="min-height:200px"></pre>
+  <div id="watch-built"></div>
+</div>
+<script type="module" src="/static/js/teacher.js"></script>
+</body>
+</html>

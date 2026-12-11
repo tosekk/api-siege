@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>API Siege match log: real renderer check</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+  body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0b1118; }
+  #t { position: absolute; left: 9px; top: 59px; width: 1902px; height: 845px; }
+  #s { position: absolute; left: 0; top: 0; width: 720px; height: 675px; transform: translate(300px, 200px); outline: 1px solid #243242; }
+</style>
+</head>
+<body>
+<!-- The real static/js/log.js and static/style.css, fed with the demo events of the mockups (events.js) through
+     a copy of the server's LOG_RULES and log_for(). Left: the projector column; right: Alma Demo's two zones. -->
+<div class="t-maps" id="maps" style="padding:0">
+  <div class="t-map" id="t"><h3><span class="mid">R1M1 (running)</span><span class="lg-line"></span><span class="grow"></span></h3>
+    <div class="canvas-box"><div class="map-holder" style="background:#47aba9"></div><div class="feed"><div class="lg-lane big"></div><div class="lg-lane small"></div></div></div></div>
+</div>
+<div class="map-wrap" id="s"><div class="map-holder" style="background:#47aba9"></div>
+  <div class="feed"><div class="lg-zone big"></div><div class="lg-zone small"></div></div></div>
+<script type="module">
+import { MatchLog } from "/static/js/log.js";
+import { TEACHER, STUDENT, PLAYERS, ME, CLOCK0 } from "./events.js";
+import { RULES } from "./log.js";
+
+const LIFE = { big: 30, small: 15 };
+const t0 = Date.now() / 1000;                 // clip time 0
+const ends = t0 + CLOCK0;
+const members = (k) => Object.entries(PLAYERS).filter(([id, p]) => p.team === k && !id.includes(":"))
+  .map(([id, p]) => ({ id, name: p.name, hero: p.hero }));
+const match = (now) => ({ id: "R1M1", now, ends_at: ends, teams: { A: { members: members("A") }, B: { members: members("B") } } });
+const asFeed = (evs) => evs.map((e, i) => ({ ...e, id: i + 1, t: t0 + e.t }));
+const TF = asFeed(TEACHER), SF = asFeed(STUDENT);
+
+// server: Match.log_for(team)
+function logFor(feed, team, now) {
+  const out = [];
+  for (const f of [...feed].reverse()) {
+    const r = RULES[f.kind];
+    if (!r || f.t > now) continue;
+    if (now - f.t > LIFE[r.level] + 3) continue;
+    if (team === null && !r.projector) continue;
+    if (team !== null && r.who === "team" && f.team !== team) continue;
+    out.push({ ...f, level: r.level });
+    if (out.length >= 16) break;
+  }
+  return out.reverse();
+}
+
+RULES.build = { ...RULES.build, projector: true };     // builds go on the projector too (14.11.2026)
+const col = new MatchLog([
+  { el: document.querySelector("#t .feed .lg-lane.big"), max: 6, filter: (e) => e.level === "big" },
+  { el: document.querySelector("#t .feed .lg-lane.small"), max: 2, filter: (e) => e.level === "small" },
+]);
+const stu = new MatchLog([
+  { el: document.querySelector("#s .lg-zone.big"), max: 2, inline: true, filter: (e) => e.level === "big" },
+  { el: document.querySelector("#s .lg-zone.small"), max: 3, inline: true, filter: (e) => e.level === "small" },
+]);
+function tick() {                              // 4 state messages a second, as the server sends
+  const now = Date.now() / 1000;
+  col.update(logFor(TF, null, now), match(now));
+  stu.update(logFor(SF, "B", now), match(now), ME);
+}
+tick();
+setInterval(tick, 250);
+window.order = () => [...document.querySelectorAll("#t .lg-card, #s .lg-card")].filter((c) => +c.style.opacity > 0.01)
+  .map((c) => ({ where: c.closest("#t") ? "teacher" : c.parentElement.className, y: new DOMMatrix(getComputedStyle(c).transform).m42,
+                 text: c.textContent.slice(0, 30), op: +c.style.opacity }))
+  .sort((a, b) => (a.where > b.where ? 1 : a.where < b.where ? -1 : a.y - b.y));
+window.t0 = t0;
+window.isReady = true;
+</script>
+</body>
+</html>

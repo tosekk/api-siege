@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Siege</title>
+<link rel="stylesheet" href="/static/vendor/codemirror/codemirror.css">
+<link rel="stylesheet" href="/static/vendor/codemirror/material-darker.css">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/vendor/codemirror/codemirror.js"></script>
+<script src="/static/vendor/codemirror/python.js"></script>
+<script src="/static/vendor/codemirror/matchbrackets.js"></script>
+</head>
+<body>
+
+<div id="login" class="screen">
+  <div class="card login-card">
+    <h1>API Siege</h1>
+    <p class="muted">Build API features, grow your army, take the map.</p>
+    <div id="groups" class="row gap"></div>
+    <div id="names" class="names"></div>
+    <p id="login-msg" class="err"></p>
+  </div>
+</div>
+
+<div id="heropick" class="screen hidden">
+  <div class="pick-wrap">
+    <h1>Pick your hero</h1>
+    <p class="muted">You keep this hero for the whole lesson. It wears your team's colour and fights your duels on the roads. Classmates may pick the same one.</p>
+    <div id="hero-grid" class="hero-grid"></div>
+    <div class="row gap pick-foot">
+      <span id="pick-msg" class="muted"></span>
+      <span class="grow"></span>
+      <button id="btn-pick" class="primary big" disabled>Pick</button>
+    </div>
+  </div>
+</div>
+
+<div id="game" class="screen hidden">
+  <header class="bar">
+    <b class="logo">API Siege</b>
+    <canvas id="me-hero" class="hero-cv me-hero" data-hero="" data-team="A"></canvas>
+    <span id="me-name"></span>
+    <span id="me-team" class="team-pill"></span>
+    <span class="grow"></span>
+    <span id="py-status" class="muted small">Loading Python...</span>
+    <span class="clock" id="clock">--:--</span>
+    <span class="points">Points: <b id="me-points">0</b></span>
+  </header>
+  <main class="layout">
+    <section class="map-wrap">
+      <div class="map-holder"><canvas id="map"></canvas></div>
+      <div class="map-hint" id="map-hint">Click your building, then a target: half of its soldiers go.</div>
+      <div class="feed" id="feed"><div class="lg-zone big"></div><div class="lg-zone small"></div></div>
+      <div class="duel-calls" id="duel-calls"></div>
+      <div class="duel-box hidden" id="duel">
+        <div class="duel-card">
+          <div class="duel-head">
+            <div class="duel-side A"><b id="duel-name-A"></b><span class="pips" id="duel-pips-A"></span></div>
+            <canvas id="duel-stage" class="duel-stage"></canvas>
+            <div class="duel-side B"><b id="duel-name-B"></b><span class="pips" id="duel-pips-B"></span></div>
+          </div>
+          <div class="duel-timer"><div id="duel-bar"></div></div>
+          <p id="duel-status" class="duel-status"></p>
+          <pre id="duel-q" class="question"></pre>
+          <div id="duel-options" class="options"></div>
+          <div class="row gap"><span class="grow"></span><button id="duel-close" class="hidden">Back to the map</button></div>
+        </div>
+      </div>
+      <div class="overlay hidden" id="wait">
+        <div class="card">
+          <h2 id="wait-title">Waiting for the round</h2>
+          <p id="wait-text" class="muted">The teacher will put you in a team.</p>
+          <div id="mvp"></div>
+          <ol class="rules" id="rules">
+            <li>Take a task from the Tasks tab. Only you can write it, and you have a few minutes.</li>
+            <li>Build the foundations first (schemas, errors, helpers). A locked task waits for its foundation.</li>
+            <li>Run checks it in your browser. Submit checks it on the server with hidden tests too.</li>
+            <li>A built task makes its server produce more soldiers. A failed submit takes that server down for a moment.</li>
+            <li>Click your building, then any other building: half of its soldiers go there.</li>
+            <li>Build every task of a server and it becomes a fortress: it holds 600 and sends help to your nearest building.</li>
+            <li>When the other team runs out of time on a task, it glows in your list for 60 s. Build it for extra soldiers and points.</li>
+            <li>Take the centre buildings: solve a puzzle for the Barracks or the Archery range, pass the exam for the Exam tower.</li>
+            <li>Two enemy armies on the same road fight where they meet. With 10 or more soldiers on each side, a duel starts: press Fight within 5 s. First to 3 right answers wins: your army marches on whole, and you get 10 points (at most 30 points from duels per lesson).</li>
+            <li>A team that has lost every building and has no army on the road is out: the match ends and the other team wins.</li>
+            <li>Your points come only from what you solve yourself. Losing a battle never takes them away.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+    <aside class="panel">
+      <nav class="tabs">
+        <button data-tab="tasks" class="on">Tasks</button>
+        <button data-tab="towers">Centre</button>
+        <button data-tab="code">Team code</button>
+      </nav>
+      <div class="tab" id="tab-tasks">
+        <div id="task-list"></div>
+      </div>
+      <div class="tab hidden" id="tab-towers">
+        <div id="tower-list"></div>
+      </div>
+      <div class="tab hidden" id="tab-code">
+        <p class="muted small">What your team has built so far, on top of the base file. Read-only.</p>
+        <pre id="team-code" class="code-view"></pre>
+        <details><summary>The base file (database, models, security, routers)</summary><pre id="base-code" class="code-view"></pre></details>
+      </div>
+      <div class="work hidden" id="work">
+        <div class="work-head">
+          <button class="link" id="work-back">&larr; back</button>
+          <b id="work-title"></b>
+          <span class="grow"></span>
+          <span id="work-timer" class="clock small"></span>
+        </div>
+        <p id="work-brief" class="brief"></p>
+        <div id="editor"></div>
+        <div class="row gap">
+          <button id="btn-run">Run visible tests</button>
+          <button id="btn-submit" class="primary">Submit</button>
+          <span class="grow"></span>
+          <button id="btn-drop" class="link">Drop task</button>
+        </div>
+        <div id="out" class="out"></div>
+        <details id="vis-wrap"><summary>Visible tests</summary><pre id="vis-tests" class="code-view"></pre></details>
+      </div>
+      <div class="work hidden" id="quiz">
+        <div class="work-head">
+          <button class="link" id="quiz-back">&larr; back</button>
+          <b>Exam tower</b>
+          <span class="grow"></span>
+          <span id="quiz-timer" class="clock small"></span>
+        </div>
+        <p class="muted small" id="quiz-streak"></p>
+        <pre id="quiz-q" class="question"></pre>
+        <div id="quiz-options" class="options"></div>
+        <p id="quiz-msg"></p>
+        <button id="quiz-next" class="primary hidden">Next question</button>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script type="module" src="/static/js/student.js"></script>
+</body>
+</html>

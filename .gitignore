@@ -1,0 +1,35 @@
+# Secrets and student data (names, grade averages)
+data/teacher_key.txt
+data/roster.json*
+
+# Runtime data written during a lesson (event log, ledger)
+data/*.jsonl
+data/*.csv
+
+# Art packs: the Tiny Swords free pack must not be redistributed
+# (see tools/pack_art.py and static/art/LICENSE.txt). Rebuild static/art
+# locally with tools/pack_art.py from the packs in assets-src/.
+assets-src/
+static/art/
+
+# Design renders and screenshots: large, and they show the packed art
+# and student names. The scripts, pages and notes stay in the repo.
+design/*/out/
+design/*/backdrops/
+design/screens-*/
+
+# Build output (the Windows zip holds the packed art)
+dist/
+
+# Backups made before edits (file.bak-YYYY-MM-DD)
+*.bak-*
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# macOS
+.DS_Store

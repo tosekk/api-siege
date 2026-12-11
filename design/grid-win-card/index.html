@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grid win card mockups</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; padding: 20px 24px 40px; background: #0b1118; color: #e8eef4; font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 28px 0 8px; }
+  p { margin: 4px 0 10px; color: #9aa7b6; max-width: 980px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  figure { margin: 0; }
+  figure img { width: 100%; display: block; border: 1px solid #263241; }
+  figcaption { margin-top: 6px; color: #9aa7b6; }
+  a { color: #4da3ff; }
+  @media (max-width: 900px) { .row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<h1>Grid win card: two versions</h1>
+<p>Final frames at 1920x1080 over a screenshot of the demo grid with every match ended. The 4-match grid shows
+Blue wins, Red wins after a wipe-out, a tie decided by soldiers and a draw; the 2-match grid shows Red wins and a
+Blue win on soldiers. Live and looping: <a href="grid.html?n=4&amp;opt=a">4 matches, a</a>,
+<a href="grid.html?n=4&amp;opt=b">4 matches, b</a>, <a href="grid.html?n=2&amp;opt=a">2 matches, a</a>,
+<a href="grid.html?n=2&amp;opt=b">2 matches, b</a>. Add <code>&amp;still=1</code> for the final frame only.</p>
+
+<h2>a: Ribbon</h2>
+<p>The ribbon with the title, then the buildings line and the reason line on the darkened map. Covers the least of the map.</p>
+<div class="row">
+  <figure><img src="out/grid4-a-final.png" alt="Ribbon version, 4 matches"><figcaption>4 matches (<a href="out/grid4-a.mp4">MP4</a>, <a href="out/grid4-a.gif">GIF</a>)</figcaption></figure>
+  <figure><img src="out/grid2-a-final.png" alt="Ribbon version, 2 matches"><figcaption>2 matches (<a href="out/grid2-a.mp4">MP4</a>, <a href="out/grid2-a.gif">GIF</a>)</figcaption></figure>
+</div>
+
+<h2>b: Scoreboard</h2>
+<p>The ribbon over a small dark panel with gold corners (the panel of the game report): each team's tower and its building
+count in big digits, the reason line at the bottom. A team with no buildings left shows its tower faded.</p>
+<div class="row">
+  <figure><img src="out/grid4-b-final.png" alt="Scoreboard version, 4 matches"><figcaption>4 matches (<a href="out/grid4-b.mp4">MP4</a>, <a href="out/grid4-b.gif">GIF</a>)</figcaption></figure>
+  <figure><img src="out/grid2-b-final.png" alt="Scoreboard version, 2 matches"><figcaption>2 matches (<a href="out/grid2-b.mp4">MP4</a>, <a href="out/grid2-b.gif">GIF</a>)</figcaption></figure>
+</div>
+</body>
+</html>
